@@ -1,0 +1,19 @@
+{
+  "name": "@marketing-calculation/backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "init:core-tables": "node scripts/init-core-tables.js",
+    "seed:mysql": "node scripts/seed-mysql.js",
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "mysql2": "^3.22.3",
+    "nanoid": "^5.1.6"
+  }
+}
