@@ -43,6 +43,31 @@ Issue -> 创建分支 -> 开发和自测 -> Commit -> Push -> Pull Request -> Re
 直接修改 main -> 直接 push -> 无 Review -> 无测试记录
 ```
 
+### 4.1 main 分支保护
+
+`main` 是稳定主分支，必须开启分支保护规则。
+
+GitHub 设置路径：
+
+```text
+Repository -> Settings -> Branches -> Add branch protection rule
+```
+
+基础配置：
+
+- `Branch name pattern` 填写 `main`。
+- 勾选 `Require a pull request before merging`。
+- 勾选 `Require approvals`，审批人数设置为 `1`。
+- 勾选 `Dismiss stale pull request approvals when new commits are pushed`。
+- 勾选 `Require conversation resolution before merging`。
+- 勾选 `Do not allow bypassing the above settings`。
+
+暂不启用：
+
+- `Require status checks to pass before merging`。
+
+等项目接入 GitHub Actions 后，再要求 CI 通过才能合并。
+
 ## 5. Issue 创建规范
 
 每个功能、Bug、重构、配置变更都应创建 Issue。
@@ -150,6 +175,35 @@ fix: handle invalid calculation input
 docs: add coding SOP
 ```
 
+### 10.1 创建 PR 流程
+
+开发完成并推送分支后，在 GitHub 创建 PR：
+
+```bash
+git status
+git add .
+git commit -m "docs: update SOP PR flow"
+git push -u origin docs/2-pr-flow
+```
+
+GitHub 页面中确认：
+
+```text
+base: main
+compare: 当前功能分支
+```
+
+PR 描述中必须写清：
+
+- 关联 Issue，例如 `Closes #2`。
+- 本次改动。
+- 验证方式。
+- 风险点。
+- 是否涉及数据库变更。
+- 是否涉及环境变量变更。
+
+如果 PR 描述中写了 `Closes #2`，当 PR 合并后，GitHub 会自动关闭对应 Issue。
+
 ## 11. Review 规范
 
 Reviewer 重点检查：
@@ -168,6 +222,24 @@ Reviewer 重点检查：
 - 有 CI 后，CI 不通过不得合并。
 - 合并后删除远程功能分支。
 - 发布前记录本次合并的 PR 列表。
+
+### 12.1 PR 合并后的本地同步
+
+PR 在 GitHub 页面合并后，开发者需要把最新 `main` 同步回本地：
+
+```bash
+git checkout main
+git pull
+git branch -d docs/2-pr-flow
+```
+
+命令含义：
+
+- `git checkout main`：切回主分支。
+- `git pull`：拉取 GitHub 上最新的 `main`。
+- `git branch -d docs/2-pr-flow`：删除已经合并完成的本地分支。
+
+如果分支名称不同，将 `docs/2-pr-flow` 替换为实际分支名。
 
 ## 13. 问题定位规范
 
