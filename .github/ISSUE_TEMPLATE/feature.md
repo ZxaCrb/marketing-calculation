@@ -26,6 +26,21 @@ Not included:
 
 -
 
+## AI / Codex Constraints
+
+Allowed changes:
+
+-
+
+Forbidden changes:
+
+-
+
+Technology stack changes:
+
+- [ ] No
+- [ ] Yes, explain why:
+
 ## Verification
 
 -
