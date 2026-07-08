@@ -61,24 +61,6 @@ function productKey(value) {
   return String(value || '').trim();
 }
 
-function normalizeProductName(value) {
-  return productKey(value).replace(/\s+/g, '').replace(/[×xX]/g, '*');
-}
-
-function chooseBestProductMatch(inputName, matches) {
-  const normalizedInput = normalizeProductName(inputName);
-  const exact = matches.find((match) =>
-    [match?.产品简称, match?.产品名称, match?.['6位码']].some((value) => normalizeProductName(value) === normalizedInput)
-  );
-  if (exact) return { match: exact, isFallback: false };
-
-  const contains = matches.find((match) =>
-    [match?.产品简称, match?.产品名称].some((value) => normalizeProductName(value).includes(normalizedInput))
-  );
-  if (contains) return { match: contains, isFallback: false };
-  return { match: matches[0], isFallback: true };
-}
-
 function buildProductMatchMap(calculationData = {}) {
   const map = new Map();
   const warnings = [];
@@ -87,15 +69,11 @@ function buildProductMatchMap(calculationData = {}) {
     const key = productKey(result.product_name);
     const matches = Array.isArray(result.matches) ? result.matches : [];
     if (!key) continue;
-    if (!matches.length) {
-      warnings.push(`${key} 未匹配到物资数据`);
+    if (matches.length !== 1) {
+      warnings.push(`${key} 精确取数结果为 ${matches.length} 条，已停止该产品测算`);
       continue;
     }
-    const { match: bestMatch, isFallback } = chooseBestProductMatch(key, matches);
-    if (matches.length > 1 && isFallback) {
-      warnings.push(`${key} 匹配到 ${matches.length} 条物资数据，当前使用第一条`);
-    }
-    map.set(key, bestMatch);
+    map.set(key, matches[0]);
   }
 
   return { map, warnings };
@@ -175,7 +153,7 @@ function roundLine(line) {
   };
 }
 
-function buildTotals(lines) {
+function buildRawTotals(lines) {
   const quantityCases = sumLines(lines, 'quantityCases');
   const quantityKl = sumLines(lines, 'quantityKl');
   const grossProfit = sumLines(lines, 'grossProfit');
@@ -191,23 +169,42 @@ function buildTotals(lines) {
   const salesProfit = sumLines(lines, 'salesProfit');
 
   return {
-    quantityCases: round2(quantityCases),
-    quantityKl: round2(quantityKl),
-    grossProfit: round2(grossProfit),
-    currentInvestment: round2(currentInvestment),
-    directDiscount: round2(directDiscount),
-    postDiscount: round2(postDiscount),
-    capFee: round2(capFee),
-    scanFee: round2(scanFee),
-    preInvestmentMargin: round2(preInvestmentMargin),
-    margin: round2(margin),
-    fixedFee: round2(fixedFee),
-    packageIncomeExpense: round2(packageIncomeExpense),
-    salesProfit: round2(salesProfit),
-    profitPerCase: round2(safeDivide(salesProfit, quantityCases)),
-    investmentPerCase: round2(
-      safeDivide(currentInvestment + directDiscount + postDiscount + capFee + scanFee, quantityCases)
-    )
+    quantityCases,
+    quantityKl,
+    grossProfit,
+    currentInvestment,
+    directDiscount,
+    postDiscount,
+    capFee,
+    scanFee,
+    preInvestmentMargin,
+    margin,
+    fixedFee,
+    packageIncomeExpense,
+    salesProfit,
+    profitPerCase: safeDivide(salesProfit, quantityCases),
+    investmentPerCase: safeDivide(currentInvestment + directDiscount + postDiscount + capFee + scanFee, quantityCases)
+  };
+}
+
+function roundTotals(totals) {
+  return {
+    ...totals,
+    quantityCases: round2(totals.quantityCases),
+    quantityKl: round2(totals.quantityKl),
+    grossProfit: round2(totals.grossProfit),
+    currentInvestment: round2(totals.currentInvestment),
+    directDiscount: round2(totals.directDiscount),
+    postDiscount: round2(totals.postDiscount),
+    capFee: round2(totals.capFee),
+    scanFee: round2(totals.scanFee),
+    preInvestmentMargin: round2(totals.preInvestmentMargin),
+    margin: round2(totals.margin),
+    fixedFee: round2(totals.fixedFee),
+    packageIncomeExpense: round2(totals.packageIncomeExpense),
+    salesProfit: round2(totals.salesProfit),
+    profitPerCase: round2(totals.profitPerCase),
+    investmentPerCase: round2(totals.investmentPerCase)
   };
 }
 
@@ -275,12 +272,13 @@ function calculateGroup({ groupId, records, productMatches }) {
     rawLines.push(calculateProductLine({ record, productData, role, currentInvestment }));
   });
 
-  const totals = buildTotals(rawLines);
+  const rawTotals = buildRawTotals(rawLines);
+  const totals = roundTotals(rawTotals);
   return {
     groupId,
     lines: rawLines.map(roundLine),
     totals,
-    perKl: buildPerKl(totals),
+    perKl: buildPerKl(rawTotals),
     warnings
   };
 }

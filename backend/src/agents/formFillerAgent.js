@@ -42,7 +42,11 @@ function sanitizeAssistantReply(reply) {
 export async function fillFormWithAgent({ session, template, message }) {
   const result = await callAgent('formFiller', {
     chatId: `form-${session.id}`,
-    messages: buildFormFillerMessages({ session, template, message })
+    messages: buildFormFillerMessages({ session, template, message }),
+    logContext: {
+      conversationId: session.id,
+      username: session.username
+    }
   });
 
   const parsed = parseAgentJson(result.content);

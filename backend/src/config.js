@@ -15,7 +15,17 @@ export const config = {
   formAgentModel: process.env.FORM_AGENT_MODEL || process.env.AI_MODEL || defaultAiModel,
   formAgentProvider: process.env.FORM_AGENT_PROVIDER || process.env.AI_PROVIDER || 'openai-compatible',
   formAgentChatId: process.env.FORM_AGENT_CHAT_ID || process.env.AI_CHAT_ID || '',
-  productDataTable: process.env.PRODUCT_DATA_TABLE || 'QinXiaoHuang.`陕西秦小皇测算数据汇总2_bak_puredash`',
+  policyQaAgentBaseUrl: process.env.POLICY_QA_AGENT_BASE_URL || process.env.PRODUCT_QUERY_AGENT_BASE_URL || '',
+  policyQaAgentApiKey: process.env.POLICY_QA_AGENT_API_KEY || process.env.PRODUCT_QUERY_AGENT_API_KEY || '',
+  policyQaAgentModel: process.env.POLICY_QA_AGENT_MODEL || process.env.PRODUCT_QUERY_AGENT_MODEL || '',
+  policyQaAgentProvider: process.env.POLICY_QA_AGENT_PROVIDER || process.env.PRODUCT_QUERY_AGENT_PROVIDER || 'fastgpt-compatible',
+  policyQaAgentChatId: process.env.POLICY_QA_AGENT_CHAT_ID || process.env.PRODUCT_QUERY_AGENT_CHAT_ID || '',
+  policyQaCardAgentBaseUrl: process.env.POLICY_QA_CARD_AGENT_BASE_URL || '',
+  policyQaCardAgentApiKey: process.env.POLICY_QA_CARD_AGENT_API_KEY || '',
+  policyQaCardAgentModel: process.env.POLICY_QA_CARD_AGENT_MODEL || '',
+  policyQaCardAgentProvider: process.env.POLICY_QA_CARD_AGENT_PROVIDER || 'fastgpt-compatible',
+  policyQaCardAgentChatId: process.env.POLICY_QA_CARD_AGENT_CHAT_ID || '',
+  productDataTable: process.env.PRODUCT_DATA_TABLE || 'qinxiaohuang.`秦小皇测算数据（新）`',
   employeeInfoTable: process.env.EMPLOYEE_INFO_TABLE || 'QinXiaoHuang.`员工信息`',
   superAdminUsernames: (process.env.SUPER_ADMIN_USERNAMES || 'zhuxinan1')
     .split(',')

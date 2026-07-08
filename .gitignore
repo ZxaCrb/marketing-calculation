@@ -3,6 +3,10 @@ dist/
 .env
 .env.local
 backend/.env
+backend/.env.*
+backend/ecosystem.config.js
+backend/ecosystem.config.cjs
 npm-debug.log*
 *.log
 reports/
+.workbuddy/

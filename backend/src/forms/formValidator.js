@@ -3,35 +3,26 @@ function isBlank(value) {
 }
 
 function isFixedInvestmentRecord(record) {
-  return String(record?.type || '').includes('固定投入');
+  return String(record?.type || '').includes('\u56fa\u5b9a\u6295\u5165');
 }
 
 export function validateForm(functionCode, formData = {}) {
-  if (functionCode === 'product_query') {
-    const missing = [];
-    if (isBlank(formData.product_name_raw)) missing.push('产品名称');
-    return {
-      missingFields: missing,
-      status: missing.length ? 'clarifying' : 'confirming'
-    };
-  }
-
   const records = Array.isArray(formData.records) ? formData.records : [];
   if (records.length) {
     const missing = [];
     records.forEach((record, index) => {
-      const label = `第 ${index + 1} 行`;
+      const label = `\u7b2c ${index + 1} \u884c`;
       if (isFixedInvestmentRecord(record)) {
-        if (isBlank(record.price)) missing.push(`${label} 固定投入金额`);
-        if (isBlank(record.groupId)) missing.push(`${label} 测算任务`);
-        if (record.needsConfirmation) missing.push(`${label} 需要确认`);
+        if (isBlank(record.price)) missing.push(`${label} \u56fa\u5b9a\u6295\u5165\u91d1\u989d`);
+        if (isBlank(record.groupId)) missing.push(`${label} \u6d4b\u7b97\u4efb\u52a1`);
+        if (record.needsConfirmation) missing.push(`${label} \u9700\u8981\u786e\u8ba4`);
         return;
       }
-      if (isBlank(record.productName)) missing.push(`${label} 产品名称`);
-      if (isBlank(record.type) || record.type === '待确认') missing.push(`${label} 行为类型`);
-      if (isBlank(record.quantity)) missing.push(`${label} 数量`);
-      if (isBlank(record.groupId)) missing.push(`${label} 测算任务`);
-      if (record.needsConfirmation) missing.push(`${label} 需要确认`);
+      if (isBlank(record.productName)) missing.push(`${label} \u4ea7\u54c1\u540d\u79f0`);
+      if (isBlank(record.type) || record.type === '\u5f85\u786e\u8ba4') missing.push(`${label} \u884c\u4e3a\u7c7b\u578b`);
+      if (isBlank(record.quantity)) missing.push(`${label} \u6570\u91cf`);
+      if (isBlank(record.groupId)) missing.push(`${label} \u6d4b\u7b97\u4efb\u52a1`);
+      if (record.needsConfirmation) missing.push(`${label} \u9700\u8981\u786e\u8ba4`);
     });
 
     return {
@@ -45,19 +36,19 @@ export function validateForm(functionCode, formData = {}) {
   const fixedCosts = Array.isArray(formData.fixed_costs) ? formData.fixed_costs : [];
 
   if (!items.length && !fixedCosts.length) {
-    missing.push('测算内容');
+    missing.push('\u6d4b\u7b97\u5185\u5bb9');
   }
 
   items.forEach((item, index) => {
-    const label = `第 ${index + 1} 个产品`;
-    if (isBlank(item.product_name_raw)) missing.push(`${label} 产品名称`);
-    if (isBlank(item.quantity)) missing.push(`${label} 数量`);
-    if (isBlank(item.unit)) missing.push(`${label} 单位`);
-    if (isBlank(item.behavior_code)) missing.push(`${label} 行为`);
+    const label = `\u7b2c ${index + 1} \u4e2a\u4ea7\u54c1`;
+    if (isBlank(item.product_name_raw)) missing.push(`${label} \u4ea7\u54c1\u540d\u79f0`);
+    if (isBlank(item.quantity)) missing.push(`${label} \u6570\u91cf`);
+    if (isBlank(item.unit)) missing.push(`${label} \u5355\u4f4d`);
+    if (isBlank(item.behavior_code)) missing.push(`${label} \u884c\u4e3a`);
   });
 
   fixedCosts.forEach((cost, index) => {
-    if (isBlank(cost.amount)) missing.push(`第 ${index + 1} 个固定投入金额`);
+    if (isBlank(cost.amount)) missing.push(`\u7b2c ${index + 1} \u4e2a\u56fa\u5b9a\u6295\u5165\u91d1\u989d`);
   });
 
   return {

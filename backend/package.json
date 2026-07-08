@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
+    "init:app-tables": "node scripts/init-app-tables.js",
     "init:core-tables": "node scripts/init-core-tables.js",
+    "migrate": "node scripts/migrate.js",
     "seed:mysql": "node scripts/seed-mysql.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "test": "node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
     "cors": "^2.8.5",
